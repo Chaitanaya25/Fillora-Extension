@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Fillora",
+  "version": "0.0.1",
+  "description": "Save your info once, autofill any form.",
+  "action": {
+    "default_popup": "src/popup/popup.html"
+  },
+  "background": {
+    "service_worker": "src/background/background.ts",
+    "type": "module"
+  },
+  "icons": {
+    "16": "public/icons/icon16.png",
+    "48": "public/icons/icon48.png",
+    "128": "public/icons/icon128.png"
+  }
+}
