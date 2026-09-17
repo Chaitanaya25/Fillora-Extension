@@ -3,18 +3,10 @@ import react from "@vitejs/plugin-react";
 import { crx } from "@crxjs/vite-plugin";
 import manifest from "./manifest.json" with { type: "json" };
 
-// content.ts isn't registered in manifest.json yet (see ARCHITECTURE.md /
-// CLAUDE.md rule 2 — no host permissions until Phase 1 wires a real
-// fill-on-command feature), so crxjs won't discover it automatically.
-// It's added as an explicit build input purely so it compiles/bundles
-// and is ready to be registered once that feature lands.
+// content.ts is built by a separate Vite config (vite.content.config.ts)
+// as a standalone, dependency-free bundle — see that file for why. It's
+// not an input here, so this build only ever produces the popup and
+// background bundles crxjs manages from manifest.json.
 export default defineConfig({
   plugins: [react(), crx({ manifest })],
-  build: {
-    rollupOptions: {
-      input: {
-        content: "src/content/content.ts",
-      },
-    },
-  },
 });

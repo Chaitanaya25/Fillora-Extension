@@ -20,5 +20,5 @@
 
     "types": ["chrome"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "vite.content.config.ts", "scripts"]
 }

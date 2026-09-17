@@ -11,11 +11,13 @@ import {
   type FillFieldsResultPayload,
 } from "../shared/messages";
 import { getProfile, saveProfile, deleteProfile } from "../shared/storage";
-// crxjs `?script` import resolves to the built content-script bundle's
-// path so it can be injected on demand via chrome.scripting.executeScript
-// — the content script has no static manifest registration (see
-// manifest.json comment), so this is the only way it ever reaches a page.
-import contentScriptPath from "../content/content?script";
+
+// Built by vite.content.config.ts as a standalone, dependency-free IIFE
+// at this fixed filename (see that file for why it's a separate build) —
+// injected on demand via chrome.scripting.executeScript. The content
+// script has no static manifest registration (see manifest.json
+// comment), so this is the only way it ever reaches a page.
+const CONTENT_SCRIPT_PATH = "content-script.js";
 
 chrome.runtime.onMessage.addListener((message: FilloraMessage, _sender, sendResponse) => {
   handleMessage(message).then(sendResponse);
@@ -76,7 +78,7 @@ async function handleAutofillRequest(
     // permission authorize this injection into the current tab only,
     // never on page load and never on tabs the user hasn't interacted
     // with (CLAUDE.md rule 3).
-    await chrome.scripting.executeScript({ target: { tabId }, files: [contentScriptPath] });
+    await chrome.scripting.executeScript({ target: { tabId }, files: [CONTENT_SCRIPT_PATH] });
   } catch {
     return { ...emptyResult, error: "Couldn't access this page (e.g. a chrome:// page or the Chrome Web Store)." };
   }
