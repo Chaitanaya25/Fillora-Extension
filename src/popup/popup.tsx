@@ -23,6 +23,7 @@ function App() {
   const [saving, setSaving] = useState(false);
   const [autofilling, setAutofilling] = useState(false);
   const [lastResult, setLastResult] = useState<FillFieldsResultPayload | null>(null);
+  const [selectedAddressIndex, setSelectedAddressIndex] = useState(0);
 
   useEffect(() => {
     sendToBackground<undefined, GetProfileResponsePayload>(MessageType.GET_PROFILE_REQUEST, undefined).then(
@@ -46,6 +47,7 @@ function App() {
       return;
     }
     setProfile(next);
+    setSelectedAddressIndex((i) => (i < next.addresses.length ? i : 0));
     setMode("view");
   }
 
@@ -63,7 +65,7 @@ function App() {
     setLastResult(null);
     const result = await sendToBackground<AutofillRequestPayload, FillFieldsResultPayload>(
       MessageType.AUTOFILL_REQUEST,
-      { tabId: tab.id },
+      { tabId: tab.id, addressIndex: selectedAddressIndex },
     );
     setAutofilling(false);
     setLastResult(result);
@@ -102,6 +104,8 @@ function App() {
           onAutofill={handleAutofill}
           autofilling={autofilling}
           lastResult={lastResult}
+          selectedAddressIndex={selectedAddressIndex}
+          onSelectAddressIndex={setSelectedAddressIndex}
         />
       )}
     </div>

@@ -33,13 +33,20 @@ Produces `dist/`. This runs two separate Vite builds:
 ```bash
 npm run typecheck
 npm run lint
-npm run verify   # runs src/content/fill.ts's logic against test/fixtures/job-application.html in jsdom
+npm run verify   # runs src/content/fill.ts's logic against all of test/fixtures/*.html in jsdom
 ```
 
 All three run in CI on every push (`.github/workflows/ci.yml`).
 
-`npm run verify` is a fast, offline sanity check of the field-detection
-and fill logic itself. It does **not** exercise the real
+`npm run verify` runs the field-detection + fill logic against three
+differently-worded fixtures (a job application, a school/government-style
+form, an insurance-style form — see `test/fixtures/`) and prints a
+match-accuracy percentage per fixture, plus the full per-field-type
+similarity-score breakdown for each fixture's deliberately ambiguous
+field (e.g. insurance-form.html's bare "Contact Info" label), so a
+threshold miscalibration is diagnosable from the output instead of an
+opaque pass/fail. It's a fast, offline sanity check of the logic itself —
+it does **not** exercise the real
 popup → background → content `chrome.runtime` message round trip or a
 real `chrome.scripting.executeScript` injection — that needs an actual
 loaded extension in Chrome, which nothing here can drive (no OS file
@@ -48,8 +55,8 @@ Use the manual steps below for that.
 
 ## Manual end-to-end verification (real Chrome)
 
-Serve the test fixture over `http://localhost` rather than opening it via
-a `file://` path — `file://` origins have their own extra-strict
+Serve the test fixtures over `http://localhost` rather than opening them
+via a `file://` path — `file://` origins have their own extra-strict
 same-origin rules in Chrome (each `file://` URL is treated as a unique
 origin) that don't reflect how the extension behaves on real sites, and
 just make debugging noisier. In one terminal:
@@ -58,15 +65,22 @@ just make debugging noisier. In one terminal:
 npm run serve:fixtures
 ```
 
-This serves `test/fixtures/` at `http://localhost:4173`.
+This serves `test/fixtures/` at `http://localhost:4173` — try
+`job-application.html`, `school-registration.html`, and
+`insurance-form.html`.
 
 1. `npm run build`
 2. In Chrome: `chrome://extensions` → enable **Developer mode** → **Load
    unpacked** → select the `dist/` folder.
 3. Turn off Wi-Fi/networking (to confirm the flow is fully offline).
-4. Open `http://localhost:4173/job-application.html`.
-5. Click the Fillora toolbar icon, create a profile (with a resume file),
-   click **Autofill this page**.
-6. Confirm: all text fields and both `<select>`s populate, the resume
+4. Create a profile with **two addresses** (e.g. "Home" and "Work") and a
+   resume file.
+5. Open each fixture in turn. Confirm: the address picker appears above
+   the Autofill button (since there's more than one saved address), all
+   recognized fields populate from the selected address, the resume
    attaches to the file input, and DevTools' Network tab shows zero
    requests during the autofill click.
+6. On `insurance-form.html` specifically: confirm the "Contact Info" and
+   "Policy Number" fields are left blank with a dashed orange outline
+   (hover to see the tooltip) instead of being guessed, and the popup's
+   result message mentions fields needing attention.

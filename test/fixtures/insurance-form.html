@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Meridian Insurance — Claim Form</title>
+  </head>
+  <body>
+    <h1>File a New Claim</h1>
+    <form id="claim">
+      <label for="policyholder-name">Policyholder Name</label>
+      <input id="policyholder-name" name="policyholderName" type="text" />
+
+      <label for="policy-number">Policy Number</label>
+      <input id="policy-number" name="policyNumber" type="text" placeholder="e.g. POL-0001234" />
+
+      <label for="email-address">E-mail Address</label>
+      <input id="email-address" name="emailAddress" type="text" />
+
+      <label for="daytime-phone">Daytime Phone</label>
+      <input id="daytime-phone" name="daytimePhone" type="text" />
+
+      <label for="contact-info">Contact Info</label>
+      <input id="contact-info" name="contactInfo" type="text" />
+
+      <label for="street-1">Street Address Line 1</label>
+      <input id="street-1" name="streetLine1" type="text" />
+
+      <label for="street-2">Street Address Line 2</label>
+      <input id="street-2" name="streetLine2" type="text" />
+
+      <label for="claim-city">City</label>
+      <input id="claim-city" name="claimCity" type="text" />
+
+      <label for="claim-state">State/Province</label>
+      <select id="claim-state" name="claimState">
+        <option value="">Select</option>
+        <option value="CA">California</option>
+        <option value="NY">New York</option>
+        <option value="TX">Texas</option>
+      </select>
+
+      <label for="claim-zip">ZIP/Postal Code</label>
+      <input id="claim-zip" name="claimZip" type="text" />
+
+      <label for="claim-country">Country</label>
+      <select id="claim-country" name="claimCountry">
+        <option value="">Select</option>
+        <option value="US">United States</option>
+        <option value="CA">Canada</option>
+      </select>
+
+      <label for="supporting-doc">Upload Supporting Document</label>
+      <input id="supporting-doc" name="supportingDoc" type="file" />
+
+      <button type="submit">Submit claim</button>
+    </form>
+  </body>
+</html>

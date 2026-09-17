@@ -92,13 +92,42 @@ Core message flows:
 
 Content-script logic that inspects a form's DOM (input labels, `name`/
 `id` attributes, `placeholder`, surrounding text) and maps each field to
-a semantic type (full name, email, phone, street address, etc.) using an
-embedding-similarity approach against a small reference set of known
-field-label patterns — not a giant hardcoded regex list, and not a
-network call per field (must work fully offline for Free tier). Exact
-model/embedding approach is an implementation detail to be finalized in
-Phase 2 (see PRD.md) — this document will be updated once that's locked
-in.
+a semantic type (full name, email, phone, street address, etc.).
+
+**Approach (Phase 2, locked in):** character-trigram vector-space
+similarity — a classical IR technique, not a trained neural embedding
+model. Each candidate field's signal text (label/aria-label/placeholder/
+name/id, same extraction as Phase 1) is turned into a character-trigram
+frequency vector (`src/content/textSimilarity.ts`), then scored via
+cosine similarity against a curated list of canonical reference phrases
+per field type (`src/content/fieldReferencePhrases.ts` — the "small
+reference set of known field-label patterns"). This was chosen over a
+bundled neural embedding model (20-90MB+, WASM runtime dependency, likely
+overkill given how conventional real form labels actually are) and over
+a fuzzy edit-distance heuristic (doesn't produce a clean, comparable
+confidence score across differently-worded/differently-length labels).
+Zero bundled model data, fully offline, no per-field network call.
+
+An `autocomplete` attribute match (browsers' own standardized tokens,
+e.g. `autocomplete="email"`) is still checked first and treated as
+maximum confidence — it's a more reliable signal than any similarity
+score, so there's no reason to run it through scoring.
+
+Two thresholds (exact current values live as the `FILL_THRESHOLD` /
+`CANDIDATE_THRESHOLD` constants in `src/content/fieldDetection.ts`, not
+duplicated here to avoid drift) turn the continuous similarity score into
+three tiers:
+- **`>= FILL_THRESHOLD`**: confident match — attempt to fill.
+- **`[CANDIDATE_THRESHOLD, FILL_THRESHOLD)`**: "ambiguous" — the field is
+  visibly flagged (dashed outline + tooltip,
+  `data-fillora-status="ambiguous"`) but never guessed.
+- **`< CANDIDATE_THRESHOLD`**: not treated as one of our fields at all
+  (e.g. "Desired salary" on a job application) — ignored, not flagged.
+
+These values were calibrated against three differently-worded test
+fixtures (`test/fixtures/`: a job application, a school/government-style
+form, an insurance-style form) — see `scripts/verify-autofill.ts`'s
+per-field-type score output for the numbers that drove them.
 
 ## 5. Backend (Pro tier only)
 
@@ -140,7 +169,6 @@ in.
 
 ## 8. Open questions (update this file as these resolve)
 
-- Exact field-matching embedding model/approach (Phase 2).
 - Exact encryption key-management scheme for cloud sync (Phase 3).
 - Whether resume parsing (auto-extracting fields from an uploaded resume
   to pre-fill a profile) is in scope for v1 or a later phase — see

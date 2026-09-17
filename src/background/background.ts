@@ -57,12 +57,13 @@ async function handleMessage(message: FilloraMessage): Promise<FilloraMessage> {
 }
 
 async function handleAutofillRequest(
-  { tabId }: AutofillRequestPayload,
+  { tabId, addressIndex }: AutofillRequestPayload,
 ): Promise<FillFieldsResultPayload> {
   const emptyResult: FillFieldsResultPayload = {
     ok: false,
-    detectedCount: 0,
+    matchedCount: 0,
     filledCount: 0,
+    ambiguousCount: 0,
     unmatchedFieldTypes: [],
     resumeFieldFound: false,
     resumeAttached: false,
@@ -86,7 +87,7 @@ async function handleAutofillRequest(
   const fillRequest: FilloraMessage<FillFieldsRequestPayload> = {
     type: MessageType.FILL_FIELDS_REQUEST,
     source: "background",
-    payload: { profile },
+    payload: { profile, addressIndex },
   };
 
   try {

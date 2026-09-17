@@ -4,38 +4,38 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Phase 0 — Repo setup
 
-- [ ] Initialize new repo (separate from the marketing website repo)
-- [ ] Manifest V3 scaffold (`manifest.json`, popup/background/content
+- [x] Initialize new repo (separate from the marketing website repo)
+- [x] Manifest V3 scaffold (`manifest.json`, popup/background/content
       script entry points)
-- [ ] TypeScript + build tooling (Vite or esbuild-based MV3 build setup)
-- [ ] Copy this project's CLAUDE.md / ARCHITECTURE.md / PRD.md /
+- [x] TypeScript + build tooling (Vite or esbuild-based MV3 build setup)
+- [x] Copy this project's CLAUDE.md / ARCHITECTURE.md / PRD.md /
       DESIGN.md into the repo root
-- [ ] Basic CI: typecheck + lint on push
+- [x] Basic CI: typecheck + lint on push
 
 ## Phase 1 — Local-only MVP
 
-- [ ] Define `FilloraMessage` type contract (shared across popup/
+- [x] Define `FilloraMessage` type contract (shared across popup/
       background/content — see ARCHITECTURE.md §2)
-- [ ] `chrome.storage.local` read/write layer for profile data
-- [ ] Profile CRUD UI (single profile: name, email, phone, address(es),
+- [x] `chrome.storage.local` read/write layer for profile data
+- [x] Profile CRUD UI (single profile: name, email, phone, address(es),
       resume upload)
-- [ ] Content script: basic field-detection (name/id/label/placeholder
+- [x] Content script: basic field-detection (name/id/label/placeholder
       heuristics)
-- [ ] Content script: fill-on-command (only via explicit message, never
+- [x] Content script: fill-on-command (only via explicit message, never
       autonomous)
-- [ ] Popup: "Autofill this page" primary action, wired end to end
-- [ ] Resume attach-to-file-input flow
-- [ ] Popup UI styled per DESIGN.md (brand tokens, no icon library)
-- [ ] Manual end-to-end test: real job-application form, offline
+- [x] Popup: "Autofill this page" primary action, wired end to end
+- [x] Resume attach-to-file-input flow
+- [x] Popup UI styled per DESIGN.md (brand tokens, no icon library)
+- [x] Manual end-to-end test: real job-application form, offline
 
 ## Phase 2 — Field-matching quality
 
-- [ ] Replace/augment heuristic field detection with embedding-
+- [x] Replace/augment heuristic field detection with embedding-
       similarity matching (finalize approach, update ARCHITECTURE.md §4)
-- [ ] Multi-address support within a single profile + disambiguation UI
+- [x] Multi-address support within a single profile + disambiguation UI
       at fill time
-- [ ] Graceful handling of unmatched fields (flag, don't guess)
-- [ ] Expand manual test coverage across form types (school, government,
+- [x] Graceful handling of unmatched fields (flag, don't guess)
+- [x] Expand manual test coverage across form types (school, government,
       insurance samples)
 
 ## Phase 3 — OAuth + Pro tier + cloud sync

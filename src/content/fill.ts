@@ -6,8 +6,7 @@ import type { Profile } from "../shared/profile";
 import type { FieldType, FillFieldsResultPayload } from "../shared/messages";
 import { detectFields, type DetectedField, type FillableElement } from "./fieldDetection";
 
-function valueFor(type: FieldType, profile: Profile): string | null {
-  const address = profile.addresses[0];
+function valueFor(type: FieldType, address: Profile["addresses"][number], profile: Profile): string | null {
   const [firstName, ...rest] = profile.fullName.trim().split(/\s+/).filter(Boolean);
   const lastName = rest.join(" ");
 
@@ -84,15 +83,59 @@ function attachResume(input: HTMLInputElement, profile: Profile): boolean {
   return true;
 }
 
-export function fillFields(profile: Profile): FillFieldsResultPayload {
-  const detected: DetectedField[] = detectFields(document);
+// `element.dataset.filloraStatus` reads/writes the `data-fillora-status`
+// attribute — used as-is (not derived) so the camelCase-to-kebab-case
+// mapping the DOM does automatically doesn't need reimplementing here.
+const FLAG_SELECTOR = "[data-fillora-status]";
 
+// Visible marker for a field left blank — either the engine wasn't
+// confident what it was ("ambiguous"), or it knew but couldn't fill it
+// ("unmatched": no profile value, or a <select> with no matching option).
+// Applied directly via inline style rather than an injected stylesheet,
+// so it can't collide with the host page's own CSS.
+function flagField(element: FillableElement, reason: "ambiguous" | "unmatched"): void {
+  element.style.outline = "2px dashed #ff6b57"; // DESIGN.md alert color
+  element.style.outlineOffset = "2px";
+  element.title =
+    reason === "ambiguous"
+      ? "Fillora wasn't confident what this field is — please fill it in manually."
+      : "Fillora recognized this field but couldn't fill it — please check it.";
+  element.dataset.filloraStatus = reason;
+}
+
+// Clears marks left by a previous autofill click on the same page (the
+// content script can be injected more than once per page load).
+function clearPreviousFlags(root: ParentNode): void {
+  const marked = root.querySelectorAll<FillableElement>(FLAG_SELECTOR);
+  for (const el of Array.from(marked)) {
+    el.style.outline = "";
+    el.style.outlineOffset = "";
+    el.title = "";
+    delete el.dataset.filloraStatus;
+  }
+}
+
+export function fillFields(profile: Profile, addressIndex: number): FillFieldsResultPayload {
+  clearPreviousFlags(document);
+  const detected: DetectedField[] = detectFields(document);
+  const address = profile.addresses[addressIndex] ?? profile.addresses[0];
+
+  let matchedCount = 0;
   let filledCount = 0;
+  let ambiguousCount = 0;
   const unmatchedFieldTypes: FieldType[] = [];
   let resumeFieldFound = false;
   let resumeAttached = false;
 
-  for (const { element, type } of detected) {
+  for (const { element, type, status } of detected) {
+    if (status === "ambiguous") {
+      ambiguousCount++;
+      flagField(element, "ambiguous");
+      continue;
+    }
+
+    matchedCount++;
+
     if (type === "resume") {
       resumeFieldFound = true;
       if (attachResume(element as HTMLInputElement, profile)) {
@@ -100,13 +143,15 @@ export function fillFields(profile: Profile): FillFieldsResultPayload {
         filledCount++;
       } else {
         unmatchedFieldTypes.push(type);
+        flagField(element, "unmatched");
       }
       continue;
     }
 
-    const value = valueFor(type, profile);
+    const value = valueFor(type, address, profile);
     if (!value) {
       unmatchedFieldTypes.push(type);
+      flagField(element, "unmatched");
       continue;
     }
 
@@ -115,13 +160,15 @@ export function fillFields(profile: Profile): FillFieldsResultPayload {
       filledCount++;
     } else {
       unmatchedFieldTypes.push(type);
+      flagField(element, "unmatched");
     }
   }
 
   return {
     ok: true,
-    detectedCount: detected.length,
+    matchedCount,
     filledCount,
+    ambiguousCount,
     unmatchedFieldTypes,
     resumeFieldFound,
     resumeAttached,

@@ -193,3 +193,26 @@ button:disabled {
   color: var(--color-lime);
   margin: 0;
 }
+
+.address-label-input {
+  width: 100%;
+  font-weight: 700;
+}
+
+.address-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.address-picker select {
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-offwhite);
+  color: var(--color-ink);
+}

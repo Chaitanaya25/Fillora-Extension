@@ -18,8 +18,8 @@ if (!globalWithGuard.__filloraListenerRegistered) {
   chrome.runtime.onMessage.addListener((message: FilloraMessage, _sender, sendResponse) => {
     if (message.type !== MessageType.FILL_FIELDS_REQUEST) return undefined;
 
-    const { profile } = message.payload as FillFieldsRequestPayload;
-    const result = fillFields(profile);
+    const { profile, addressIndex } = message.payload as FillFieldsRequestPayload;
+    const result = fillFields(profile, addressIndex);
 
     const response: FilloraMessage = {
       type: MessageType.FILL_FIELDS_RESPONSE,

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Riverside School District — Enrollment Form</title>
+  </head>
+  <body>
+    <h1>Student Enrollment Application</h1>
+    <form id="enrollment">
+      <label for="legal-name">Applicant's Full Legal Name</label>
+      <input id="legal-name" name="legalName" type="text" />
+
+      <label for="dob">Date of Birth</label>
+      <input id="dob" name="dob" type="date" />
+
+      <label for="contact-email">Contact Email</label>
+      <input id="contact-email" name="contactEmail" type="text" />
+
+      <label for="contact-phone">Contact Phone Number</label>
+      <input id="contact-phone" name="contactPhone" type="text" />
+
+      <label for="guardian-name">Guardian Name</label>
+      <input id="guardian-name" name="guardianName" type="text" />
+
+      <label for="mailing-address">Permanent Mailing Address</label>
+      <input id="mailing-address" name="mailingAddress" type="text" />
+
+      <label for="apt-unit">Apartment / Unit (optional)</label>
+      <input id="apt-unit" name="aptUnit" type="text" />
+
+      <label for="city-town">City/Town</label>
+      <input id="city-town" name="cityTown" type="text" />
+
+      <label for="state-region">State/Region</label>
+      <select id="state-region" name="stateRegion">
+        <option value="">Select</option>
+        <option value="CA">California</option>
+        <option value="NY">New York</option>
+        <option value="TX">Texas</option>
+      </select>
+
+      <label for="postal-zip">Postal/ZIP Code</label>
+      <input id="postal-zip" name="postalZip" type="text" />
+
+      <label for="residence-country">Country of Residence</label>
+      <select id="residence-country" name="residenceCountry">
+        <option value="">Select</option>
+        <option value="US">United States</option>
+        <option value="CA">Canada</option>
+      </select>
+
+      <button type="submit">Submit application</button>
+    </form>
+  </body>
+</html>

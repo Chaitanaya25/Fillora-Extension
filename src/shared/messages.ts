@@ -58,10 +58,12 @@ export interface DeleteProfileResponsePayload {
 
 export interface AutofillRequestPayload {
   tabId: number;
+  addressIndex: number;
 }
 
 export interface FillFieldsRequestPayload {
   profile: Profile;
+  addressIndex: number;
 }
 
 export type FieldType =
@@ -81,8 +83,16 @@ export type FieldType =
 export interface FillFieldsResultPayload {
   ok: boolean;
   error?: string;
-  detectedCount: number;
+  // Fields the engine confidently identified (>= FILL_THRESHOLD, see
+  // fieldDetection.ts), whether or not they ended up filled.
+  matchedCount: number;
   filledCount: number;
+  // Fields the engine saw but wasn't confident enough about to fill —
+  // flagged on the page, never guessed (CANDIDATE_THRESHOLD..FILL_THRESHOLD).
+  ambiguousCount: number;
+  // Of the confidently-matched fields, the types that ended up unfilled
+  // (no profile value, or a <select> with no matching option) — also
+  // flagged on the page.
   unmatchedFieldTypes: FieldType[];
   resumeFieldFound: boolean;
   resumeAttached: boolean;

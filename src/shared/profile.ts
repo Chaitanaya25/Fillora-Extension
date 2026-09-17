@@ -3,7 +3,7 @@
 // multi-resume support is Pro-gated and lands in Phase 3.
 
 export interface Address {
-  label: string; // e.g. "Home" — free-text for now, disambiguation UI is Phase 2
+  label: string; // e.g. "Home"/"Work" — shown in the Phase 2 address picker at fill time
   line1: string;
   line2: string;
   city: string;
@@ -26,11 +26,14 @@ export interface Profile {
   fullName: string;
   email: string;
   phone: string;
-  // "one or more addresses" per PRD.md Phase 1 — modeled as an array so
-  // Phase 2's multi-address disambiguation UI doesn't need a storage
-  // migration, but Phase 1's own UI only edits a single entry (addresses[0]).
+  // "one or more addresses" per PRD.md — the popup lets the user manage
+  // any number of them and pick which one to use per autofill (Phase 2).
   addresses: Address[];
   resume: ResumeFile | null;
+}
+
+export function createEmptyAddress(label = ""): Address {
+  return { label, line1: "", line2: "", city: "", state: "", zip: "", country: "" };
 }
 
 export function createEmptyProfile(): Profile {
@@ -38,17 +41,7 @@ export function createEmptyProfile(): Profile {
     fullName: "",
     email: "",
     phone: "",
-    addresses: [
-      {
-        label: "Home",
-        line1: "",
-        line2: "",
-        city: "",
-        state: "",
-        zip: "",
-        country: "",
-      },
-    ],
+    addresses: [createEmptyAddress("Home")],
     resume: null,
   };
 }

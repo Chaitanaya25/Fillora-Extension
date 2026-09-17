@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Profile } from "../shared/profile";
+import { createEmptyAddress, type Address, type Profile } from "../shared/profile";
 import { estimateProfileBytes, MAX_PROFILE_BYTES } from "../shared/storage";
 
 interface Props {
@@ -22,13 +22,63 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
+function AddressFields({
+  address,
+  onChange,
+  onRemove,
+  removable,
+}: {
+  address: Address;
+  onChange: (patch: Partial<Address>) => void;
+  onRemove: () => void;
+  removable: boolean;
+}) {
+  return (
+    <fieldset>
+      <legend>
+        <input
+          className="address-label-input"
+          placeholder="Label (e.g. Home, Work)"
+          value={address.label}
+          onChange={(e) => onChange({ label: e.target.value })}
+        />
+      </legend>
+      <input placeholder="Street address" value={address.line1} onChange={(e) => onChange({ line1: e.target.value })} />
+      <input placeholder="Apt / suite (optional)" value={address.line2} onChange={(e) => onChange({ line2: e.target.value })} />
+      <div className="address-row">
+        <input placeholder="City" value={address.city} onChange={(e) => onChange({ city: e.target.value })} />
+        <input placeholder="State" value={address.state} onChange={(e) => onChange({ state: e.target.value })} />
+      </div>
+      <div className="address-row">
+        <input placeholder="ZIP" value={address.zip} onChange={(e) => onChange({ zip: e.target.value })} />
+        <input placeholder="Country" value={address.country} onChange={(e) => onChange({ country: e.target.value })} />
+      </div>
+      {removable && (
+        <button type="button" className="btn-secondary" onClick={onRemove}>
+          Remove address
+        </button>
+      )}
+    </fieldset>
+  );
+}
+
 export function ProfileForm({ initial, onSave, onCancel, saving, error }: Props) {
   const [profile, setProfile] = useState<Profile>(initial);
   const [sizeWarning, setSizeWarning] = useState<string | null>(null);
-  const address = profile.addresses[0];
 
-  function updateAddress(patch: Partial<Profile["addresses"][0]>) {
-    setProfile((p) => ({ ...p, addresses: [{ ...p.addresses[0], ...patch }] }));
+  function updateAddress(index: number, patch: Partial<Address>) {
+    setProfile((p) => ({
+      ...p,
+      addresses: p.addresses.map((a, i) => (i === index ? { ...a, ...patch } : a)),
+    }));
+  }
+
+  function addAddress() {
+    setProfile((p) => ({ ...p, addresses: [...p.addresses, createEmptyAddress()] }));
+  }
+
+  function removeAddress(index: number) {
+    setProfile((p) => ({ ...p, addresses: p.addresses.filter((_, i) => i !== index) }));
   }
 
   async function handleResumeChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -84,19 +134,18 @@ export function ProfileForm({ initial, onSave, onCancel, saving, error }: Props)
         />
       </label>
 
-      <fieldset>
-        <legend>Address</legend>
-        <input placeholder="Street address" value={address.line1} onChange={(e) => updateAddress({ line1: e.target.value })} />
-        <input placeholder="Apt / suite (optional)" value={address.line2} onChange={(e) => updateAddress({ line2: e.target.value })} />
-        <div className="address-row">
-          <input placeholder="City" value={address.city} onChange={(e) => updateAddress({ city: e.target.value })} />
-          <input placeholder="State" value={address.state} onChange={(e) => updateAddress({ state: e.target.value })} />
-        </div>
-        <div className="address-row">
-          <input placeholder="ZIP" value={address.zip} onChange={(e) => updateAddress({ zip: e.target.value })} />
-          <input placeholder="Country" value={address.country} onChange={(e) => updateAddress({ country: e.target.value })} />
-        </div>
-      </fieldset>
+      {profile.addresses.map((address, index) => (
+        <AddressFields
+          key={index}
+          address={address}
+          onChange={(patch) => updateAddress(index, patch)}
+          onRemove={() => removeAddress(index)}
+          removable={profile.addresses.length > 1}
+        />
+      ))}
+      <button type="button" className="btn-secondary" onClick={addAddress}>
+        + Add address
+      </button>
 
       <label>
         Resume
