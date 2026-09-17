@@ -3,6 +3,7 @@
   "name": "Fillora",
   "version": "0.0.1",
   "description": "Save your info once, autofill any form.",
+  "permissions": ["storage", "activeTab", "scripting"],
   "action": {
     "default_popup": "src/popup/popup.html"
   },

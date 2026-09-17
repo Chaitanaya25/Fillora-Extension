@@ -1,13 +1,195 @@
-body {
-  margin: 0;
-  width: 360px;
-  min-height: 200px;
-  background: #1a0b2e;
-  color: #ece3fd;
-  font-family: sans-serif;
+/* Brand tokens inherited from the marketing site's DESIGN.md. Archivo
+   Black / Playfair Display / Inter are Google Fonts; rather than an
+   @import that fires a network request every time the popup opens (this
+   extension reads sensitive form data, so its own network footprint
+   should stay at zero unless there's a real reason — CLAUDE.md rule 7),
+   headers/body fall back to system font stacks that approximate the same
+   weight/shape instead of loading them remotely. */
+
+:root {
+  --color-bg: #1a0b2e;
+  --color-lime: #cdfa74;
+  --color-violet: #c7a7fd;
+  --color-ink: #060410;
+  --color-offwhite: #ece3fd;
+  --color-alert: #ff6b57;
+  --font-display: "Arial Black", Impact, sans-serif;
+  --font-body: Inter, system-ui, Segoe UI, Arial, sans-serif;
 }
 
-.placeholder {
-  padding: 24px 16px;
-  text-align: center;
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 380px;
+  max-height: 580px;
+  overflow-y: auto;
+  background: var(--color-bg);
+  color: var(--color-offwhite);
+  font-family: var(--font-body);
+}
+
+.popup {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-lime);
+  margin: 0;
+}
+
+.status-text {
+  color: var(--color-offwhite);
+  font-size: 13px;
+}
+
+.error-text {
+  color: var(--color-alert);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+button {
+  font-family: var(--font-body);
+  font-weight: 700;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+button:active {
+  transform: translate(2px, 2px);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.btn-primary {
+  background: var(--color-lime);
+  color: var(--color-ink);
+  box-shadow: 3px 3px 0 0 var(--color-ink);
+}
+
+.btn-secondary {
+  background: var(--color-violet);
+  color: var(--color-ink);
+  box-shadow: 3px 3px 0 0 var(--color-ink);
+  font-size: 13px;
+  padding: 8px 14px;
+}
+
+.btn-autofill {
+  width: 100%;
+  font-size: 15px;
+  padding: 12px;
+}
+
+.profile-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-card {
+  background: rgba(236, 227, 253, 0.06);
+  border: 2px solid var(--color-ink);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-name {
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0;
+}
+
+.profile-detail {
+  font-size: 13px;
+  color: var(--color-offwhite);
+  opacity: 0.85;
+  margin: 0;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile-form input {
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-offwhite);
+  color: var(--color-ink);
+}
+
+.profile-form fieldset {
+  border: 2px solid var(--color-ink);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-form legend {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 4px;
+}
+
+.address-row {
+  display: flex;
+  gap: 8px;
+}
+
+.address-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name {
+  font-size: 12px;
+  color: var(--color-lime);
+  margin: 0;
 }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Acme Co. — Job Application</title>
+  </head>
+  <body>
+    <h1>Apply for Software Engineer</h1>
+    <form id="application">
+      <label for="full-name">Full name</label>
+      <input id="full-name" name="fullName" type="text" autocomplete="name" />
+
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" />
+
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" placeholder="(555) 555-5555" />
+
+      <label for="address1">Street address</label>
+      <input id="address1" name="address_line1" type="text" />
+
+      <label for="address2">Apt / suite (optional)</label>
+      <input id="address2" name="address_line2" type="text" />
+
+      <label for="city">City</label>
+      <input id="city" name="city" type="text" />
+
+      <label for="state">State</label>
+      <select id="state" name="state">
+        <option value="">Select a state</option>
+        <option value="CA">California</option>
+        <option value="NY">New York</option>
+        <option value="TX">Texas</option>
+      </select>
+
+      <label for="zip">ZIP code</label>
+      <input id="zip" name="zip" type="text" />
+
+      <label for="country">Country</label>
+      <select id="country" name="country">
+        <option value="">Select a country</option>
+        <option value="US">United States</option>
+        <option value="CA">Canada</option>
+      </select>
+
+      <label for="resume">Resume / CV</label>
+      <input id="resume" name="resume" type="file" accept=".pdf,.doc,.docx" />
+
+      <button type="submit">Submit application</button>
+    </form>
+  </body>
+</html>
